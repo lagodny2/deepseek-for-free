@@ -1,0 +1,7 @@
+/config.json
+/workspace/*
+!/workspace/notatka.txt
+__pycache__/
+*.py[cod]
+*.log
+.venv/

@@ -45,6 +45,10 @@ class InvalidMessageIdError(RuntimeError):
     pass
 
 
+class InvalidChatSessionError(RuntimeError):
+    pass
+
+
 class StreamStoppedError(RuntimeError):
     pass
 
@@ -97,6 +101,8 @@ def _unwrap_data(data):
         raise InvalidTokenError("API 40003: INVALID_TOKEN")
     if data.get("code") == 26:
         raise InvalidMessageIdError("API 26: invalid message id")
+    if data.get("code") == 1 and str(data.get("msg", "")).strip().lower() == "invalid chat session id":
+        raise InvalidChatSessionError("API 1: invalid chat session id")
     if data.get("code") != 0:
         raise RuntimeError("API %s: %s" % (data.get("code"), data.get("msg")))
     d = data.get("data") or {}
@@ -104,6 +110,8 @@ def _unwrap_data(data):
         raise InvalidTokenError("API 40003: INVALID_TOKEN")
     if d.get("biz_code") == 26:
         raise InvalidMessageIdError("API 26: invalid message id")
+    if d.get("biz_code") == 1 and str(d.get("biz_msg", "")).strip().lower() == "invalid chat session id":
+        raise InvalidChatSessionError("API 1: invalid chat session id")
     if d.get("biz_code") not in (None, 0):
         raise RuntimeError("API %s: %s" % (d.get("biz_code"), d.get("biz_msg")))
     return d.get("biz_data", d)

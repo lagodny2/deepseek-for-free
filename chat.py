@@ -387,6 +387,9 @@ def talk(ch, prompt, files):
   except api.InvalidTokenError:
     display.flush()
     raise
+  except api.InvalidChatSessionError:
+    display.flush()
+    raise
   except api.StreamStoppedError:
     display.flush()
     raise
@@ -419,6 +422,20 @@ def run_agent_loop(ch, initial_prompt, pending_files):
   while True:
     try:
       ans = talk(ch, prompt, files)
+    except api.InvalidChatSessionError:
+      archive = getattr(ch, "archive", None)
+      print("\nЧат недоступен в текущем аккаунте. Повторные запросы остановлены.")
+      if archive:
+        try:
+          archive.bind(ch.sid)
+          archive.save()
+          print("Локальная история сохранена:", archive.path)
+        except (OSError, ValueError, TypeError) as e:
+          print("Локальную историю сохранить не удалось:", e)
+      else:
+        print("Локальная история недоступна.")
+      timestamp()
+      return None
     except api.InvalidTokenError:
       notify(error=True)
       if not auth_retried and renew_token():
